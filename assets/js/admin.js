@@ -451,3 +451,56 @@
 		hldRebuildPreview();
 	} );
 } )( jQuery );
+
+/**
+ * Rotating messages box (includes/messages.php): "Add message" clones the
+ * <template> row with a fresh index, "Remove message" drops a row. Numbers
+ * shown next to each row come from a CSS counter, so nothing to renumber.
+ */
+( function () {
+	'use strict';
+
+	function ready( fn ) {
+		if ( document.readyState === 'loading' ) {
+			document.addEventListener( 'DOMContentLoaded', fn );
+		} else {
+			fn();
+		}
+	}
+
+	ready( function () {
+		var list = document.getElementById( 'hrld_messages' );
+		var template = document.getElementById( 'hrld_message_template' );
+		var addBtn = document.getElementById( 'hrld_add_message' );
+		if ( ! list || ! template || ! addBtn ) {
+			return;
+		}
+
+		var next = parseInt( list.getAttribute( 'data-next-index' ), 10 ) || 0;
+
+		addBtn.addEventListener( 'click', function () {
+			var html = template.innerHTML.replace( /__i__/g, String( next ) );
+			next++;
+			var wrap = document.createElement( 'div' );
+			wrap.innerHTML = html.trim();
+			var row = wrap.firstElementChild;
+			list.appendChild( row );
+			var field = row.querySelector( 'textarea' );
+			if ( field ) {
+				field.focus();
+			}
+		} );
+
+		list.addEventListener( 'click', function ( event ) {
+			var btn = event.target.closest( '.hld-message__remove' );
+			if ( ! btn ) {
+				return;
+			}
+			var row = btn.closest( '.hld-message' );
+			if ( row ) {
+				row.parentNode.removeChild( row );
+				addBtn.focus();
+			}
+		} );
+	} );
+} )();

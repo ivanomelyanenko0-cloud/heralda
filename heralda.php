@@ -3,7 +3,7 @@
  * Plugin Name:       Heralda – Announcement Bar & Notification Bar
  * Plugin URI:        https://cognitolab.net/products/heralda
  * Description:       A lightweight sticky announcement / promo bar for the top or bottom of your site.
- * Version:           1.1.2
+ * Version:           1.2.0
  * Requires at least: 5.9
  * Requires PHP:      7.4
  * Author:            CognitoLab
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'HRLD_VERSION', '1.1.2' );
+define( 'HRLD_VERSION', '1.2.0' );
 define( 'HRLD_PLUGIN_FILE', __FILE__ );
 define( 'HRLD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'HRLD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -29,6 +29,7 @@ require_once HRLD_PLUGIN_DIR . 'includes/decorations.php';
 require_once HRLD_PLUGIN_DIR . 'includes/content-templates.php';
 require_once HRLD_PLUGIN_DIR . 'includes/bar-query.php';
 require_once HRLD_PLUGIN_DIR . 'includes/meta-boxes.php';
+require_once HRLD_PLUGIN_DIR . 'includes/messages.php';
 require_once HRLD_PLUGIN_DIR . 'includes/settings.php';
 require_once HRLD_PLUGIN_DIR . 'includes/enqueue.php';
 require_once HRLD_PLUGIN_DIR . 'includes/render.php';

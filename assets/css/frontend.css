@@ -454,3 +454,109 @@ body {
 		transition: none;
 	}
 }
+
+/*
+ * Rotating messages (includes/messages.php). Every message sits in the same
+ * grid cell, so the bar is as tall as its tallest message and nothing below
+ * it moves while messages change. The hidden state is keyed off
+ * aria-hidden, which frontend.js keeps in step with the visible message.
+ */
+.hld-rotator {
+	display: grid;
+	align-items: center;
+	min-width: 0;
+}
+
+.hld-rotator > .hld-bar__text {
+	grid-area: 1 / 1;
+	transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0s;
+}
+
+.hld-rotator > .hld-bar__text[aria-hidden="true"] {
+	visibility: hidden;
+	opacity: 0;
+	transition: opacity 0.45s ease, transform 0.45s ease, visibility 0s linear 0.45s;
+}
+
+.hld-rotator--slide > .hld-bar__text[aria-hidden="true"] {
+	transform: translateY(0.75em);
+}
+
+.hld-rotator--typewriter > .hld-bar__text,
+.hld-rotator--typewriter > .hld-bar__text[aria-hidden="true"] {
+	transition: none;
+}
+
+.hld-rotator__item.is-typing > :last-child::after {
+	content: "";
+	display: inline-block;
+	width: 0;
+	height: 1em;
+	margin-left: 1px;
+	vertical-align: text-bottom;
+	border-right: 2px solid currentColor;
+	animation: hld-caret 0.8s steps(1) infinite;
+}
+
+@keyframes hld-caret {
+	50% {
+		border-color: transparent;
+	}
+}
+
+/* Pause / play: 24px+ target (WCAG 2.5.8), drawn in the bar's text color. */
+.hld-rotator__toggle {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-sizing: border-box;
+	width: 1.75em;
+	height: 1.75em;
+	min-width: 24px;
+	min-height: 24px;
+	margin: 0;
+	padding: 0;
+	border: 1px solid currentColor;
+	border-radius: 50%;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
+}
+
+.hld-rotator__toggle[hidden] {
+	display: none;
+}
+
+.hld-rotator__toggle::before {
+	content: "";
+	box-sizing: border-box;
+	width: 0.55em;
+	height: 0.65em;
+	border-left: 0.18em solid currentColor;
+	border-right: 0.18em solid currentColor;
+}
+
+.hld-rotator__toggle[aria-pressed="true"]::before {
+	width: 0;
+	height: 0;
+	margin-left: 0.15em;
+	border-style: solid;
+	border-width: 0.35em 0 0.35em 0.55em;
+	border-color: transparent transparent transparent currentColor;
+}
+
+.hld-rotator__toggle:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hld-rotator > .hld-bar__text,
+	.hld-rotator > .hld-bar__text[aria-hidden="true"] {
+		transition: none;
+		transform: none;
+	}
+}

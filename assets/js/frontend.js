@@ -148,6 +148,189 @@
 		};
 	}
 
+	var reduceMotion = !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
+
+	/**
+	 * Types a message out character by character across all its text nodes,
+	 * so inline markup (bold, links) survives. Returns a handle whose
+	 * finish() shows the whole message at once.
+	 */
+	function typewriter( item, budgetMs ) {
+		var walker = document.createTreeWalker( item, window.NodeFilter.SHOW_TEXT, null );
+		var nodes = [];
+		var full = [];
+		var total = 0;
+		var node;
+		while ( ( node = walker.nextNode() ) ) {
+			nodes.push( node );
+			full.push( node.nodeValue );
+			total += node.nodeValue.length;
+			node.nodeValue = '';
+		}
+
+		var delay = Math.max( 12, Math.min( 45, Math.floor( budgetMs / Math.max( 1, total ) ) ) );
+		var nodeIndex = 0;
+		var charIndex = 0;
+		var timer = null;
+		item.classList.add( 'is-typing' );
+
+		function finish() {
+			window.clearTimeout( timer );
+			nodes.forEach( function ( n, i ) {
+				n.nodeValue = full[ i ];
+			} );
+			item.classList.remove( 'is-typing' );
+		}
+
+		function step() {
+			while ( nodeIndex < nodes.length && charIndex >= full[ nodeIndex ].length ) {
+				nodeIndex++;
+				charIndex = 0;
+			}
+			if ( nodeIndex >= nodes.length ) {
+				finish();
+				return;
+			}
+			charIndex++;
+			nodes[ nodeIndex ].nodeValue = full[ nodeIndex ].slice( 0, charIndex );
+			timer = window.setTimeout( step, delay );
+		}
+
+		step();
+		return { finish: finish };
+	}
+
+	/**
+	 * Rotating messages (includes/messages.php). Pauses on hover, on focus
+	 * inside the bar and with the visible toggle; with the toggle paused the
+	 * rotator becomes a polite live region, so stepping is announced only
+	 * when the visitor asked for it. Reduced motion: message 1 stays, no
+	 * rotation and no toggle. Fires `hld:messagechange` on the bar for each
+	 * message shown, including the first.
+	 */
+	function setupRotator( barEl ) {
+		var rotator = barEl.querySelector( '[data-hld-rotator]' );
+		if ( ! rotator ) {
+			return;
+		}
+		var items = Array.prototype.filter.call( rotator.children, function ( child ) {
+			return child.classList.contains( 'hld-bar__text' );
+		} );
+		if ( items.length < 2 ) {
+			return;
+		}
+
+		var id = barId( barEl );
+		var effect = rotator.getAttribute( 'data-hld-effect' ) || 'fade';
+		var interval = Math.max( 2000, parseInt( rotator.getAttribute( 'data-hld-interval' ), 10 ) || 5000 );
+		var toggle = barEl.querySelector( '.hld-rotator__toggle' );
+		var index = 0;
+		var timer = null;
+		var typing = null;
+		var userPaused = false;
+		var hoverPaused = false;
+		var focusPaused = false;
+
+		function announce() {
+			barEl.dispatchEvent( new window.CustomEvent( 'hld:messagechange', { bubbles: true, detail: { id: id, index: index, item: items[ index ] } } ) );
+		}
+
+		function show( next ) {
+			if ( typing ) {
+				typing.finish();
+				typing = null;
+			}
+			items[ index ].setAttribute( 'aria-hidden', 'true' );
+			index = next;
+			var item = items[ index ];
+			if ( 'typewriter' === effect ) {
+				typing = typewriter( item, interval * 0.6 );
+			}
+			item.removeAttribute( 'aria-hidden' );
+			rotator.setAttribute( 'data-hld-active', String( index ) );
+			announce();
+		}
+
+		function running() {
+			return ! userPaused && ! hoverPaused && ! focusPaused && 'none' !== barEl.style.display;
+		}
+
+		function schedule() {
+			window.clearTimeout( timer );
+			if ( running() ) {
+				timer = window.setTimeout( tick, interval );
+			}
+		}
+
+		function tick() {
+			timer = null;
+			if ( ! running() ) {
+				return;
+			}
+			if ( ! document.hidden ) {
+				show( ( index + 1 ) % items.length );
+			}
+			schedule();
+		}
+
+		function hold() {
+			window.clearTimeout( timer );
+			if ( typing ) {
+				typing.finish();
+				typing = null;
+			}
+		}
+
+		items.forEach( function ( item, i ) {
+			if ( i > 0 ) {
+				item.setAttribute( 'aria-hidden', 'true' );
+			}
+		} );
+		rotator.setAttribute( 'data-hld-active', '0' );
+
+		if ( reduceMotion ) {
+			announce();
+			return;
+		}
+
+		if ( toggle ) {
+			toggle.hidden = false;
+			toggle.addEventListener( 'click', function () {
+				userPaused = ! userPaused;
+				toggle.setAttribute( 'aria-pressed', userPaused ? 'true' : 'false' );
+				toggle.setAttribute( 'aria-label', toggle.getAttribute( userPaused ? 'data-hld-label-play' : 'data-hld-label-pause' ) );
+				rotator.setAttribute( 'aria-live', userPaused ? 'polite' : 'off' );
+				if ( userPaused ) {
+					hold();
+				} else {
+					schedule();
+				}
+			} );
+		}
+
+		barEl.addEventListener( 'mouseenter', function () {
+			hoverPaused = true;
+			hold();
+		} );
+		barEl.addEventListener( 'mouseleave', function () {
+			hoverPaused = false;
+			schedule();
+		} );
+		barEl.addEventListener( 'focusin', function () {
+			focusPaused = true;
+			hold();
+		} );
+		barEl.addEventListener( 'focusout', function ( event ) {
+			if ( ! barEl.contains( event.relatedTarget ) ) {
+				focusPaused = false;
+				schedule();
+			}
+		} );
+
+		announce();
+		schedule();
+	}
+
 	/**
 	 * Runs immediately, not on DOMContentLoaded: this file is printed in the
 	 * footer after every bar's markup (render.php hooks wp_footer at the
@@ -178,6 +361,8 @@
 			// dismiss and gates have had their say - so anything counting
 			// impressions (Pro's frequency cap) counts real ones only.
 			el.dispatchEvent( new window.CustomEvent( 'hld:barshown', { bubbles: true, detail: { id: id, info: info } } ) );
+
+			setupRotator( el );
 
 			var dismissBtn = el.querySelector( '.hld-bar__dismiss' );
 			if ( dismissBtn ) {

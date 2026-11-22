@@ -3,7 +3,7 @@ Contributors: lukystile
 Tags: announcement bar, notification bar, top bar, promo bar, countdown
 Requires at least: 5.9
 Tested up to: 7.1
-Stable tag: 1.1.2
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,6 +22,7 @@ A message that matters gets lost in a sidebar widget or ignored as just another 
 
 * **Announcements** — site-wide notices, maintenance windows, or news.
 * **Promotions** — a sale or discount code in a promo bar, with a built-in countdown timer for time-limited offers.
+* **Rotating messages** — as many messages as you like in one bar (free shipping, the sale, a new arrival), with a fade, slide or typewriter transition. Visitors can pause it, and it stops while they hover or tab into the bar.
 * **One bar at a time** — if several bars are eligible to show, Heralda shows the most recently published one, so your site never looks cluttered with competing banners.
 
 = Notification bar designs in one click =
@@ -99,6 +100,7 @@ Accessibility is built into the free plugin, not sold as an extra:
 * Screen readers announce the bar as a labelled "Announcement" region, so it can be found from the landmarks list wherever it sits on screen.
 * The close button works with the keyboard (Tab, then Enter or Space), has a visible focus outline in the bar's own text color, and is at least 24 by 24 pixels.
 * The countdown timer is not read out every second.
+* Rotating messages have a visible pause button, stop while the pointer or keyboard focus is on the bar, and are not read out on every change. Visitors who prefer reduced motion see the first message only.
 * Visitors who turn on reduced motion in their system settings get no slide, fade, or icon animations.
 * All 16 color presets meet WCAG AA contrast (4.5:1) for normal text.
 * A contrast checker under the live preview shows the ratio of your text and background colours, warns below 4.5:1, and offers the nearest readable text colour. It never blocks saving.
@@ -114,6 +116,12 @@ The checker covers your own colors too. Colors inside the text you write (for ex
 5. Promo design preset - a Pill bar with a live countdown.
 
 == Changelog ==
+
+= 1.2.0 =
+* New: rotating messages. Add as many extra messages to a bar as you like; it cycles through them with a fade, slide or typewriter transition, every 2 to 60 seconds.
+* Accessibility: the rotation has a visible pause/play button, pauses while the pointer or keyboard focus is on the bar, and is not announced by screen readers on every change. Visitors who prefer reduced motion see the first message only.
+* The bar keeps the height of its longest message, so the page below it doesn't jump.
+* For developers: `hrld_message_fields` and `hrld_message_attributes` filters, and a `hld:messagechange` event on the bar element.
 
 = 1.1.2 =
 * New: contrast checker. Under the live preview, Heralda shows how readable the bar's text is against its background and warns when it falls below WCAG AA (4.5:1).

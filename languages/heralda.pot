@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Heralda – Announcement Bar & Notification Bar 1.1.2\n"
+"Project-Id-Version: Heralda – Announcement Bar & Notification Bar 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/heralda\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-08T00:40:16+00:00\n"
+"POT-Creation-Date: 2026-11-22T02:35:40+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: heralda\n"
@@ -352,8 +352,56 @@ msgstr ""
 msgid "Offer expired"
 msgstr ""
 
+#: includes/messages.php:33
+msgid "Fade"
+msgstr ""
+
+#: includes/messages.php:34
+msgid "Slide up"
+msgstr ""
+
+#: includes/messages.php:35
+msgid "Typewriter"
+msgstr ""
+
+#: includes/messages.php:125
+msgid "Rotating messages"
+msgstr ""
+
+#: includes/messages.php:147
+msgid "Message"
+msgstr ""
+
+#: includes/messages.php:161
+msgid "Remove message"
+msgstr ""
+
+#: includes/messages.php:174
+msgid "The bar's main text (the editor above) is message 1. Add more messages and the bar rotates through them. Short inline text works best: bold, italic and links are kept. The rotation pauses while the pointer or keyboard focus is on the bar, visitors can pause it with a button, and visitors who prefer reduced motion see message 1 only."
+msgstr ""
+
+#: includes/messages.php:181
+msgid "Add message"
+msgstr ""
+
+#: includes/messages.php:184
+msgid "Transition"
+msgstr ""
+
+#: includes/messages.php:194
+msgid "Show each message for (seconds)"
+msgstr ""
+
+#: includes/messages.php:295
+msgid "Pause messages"
+msgstr ""
+
+#: includes/messages.php:296
+msgid "Play messages"
+msgstr ""
+
 #: includes/meta-boxes.php:23
-#: includes/render.php:192
+#: includes/render.php:211
 msgid "Announcement"
 msgstr ""
 
@@ -569,7 +617,7 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
-#: includes/render.php:209
+#: includes/render.php:228
 msgid "Dismiss announcement"
 msgstr ""
 

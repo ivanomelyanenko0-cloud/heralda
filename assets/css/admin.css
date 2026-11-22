@@ -134,3 +134,41 @@
 .hld-contrast__fix {
 	margin-bottom: 0.25em;
 }
+
+/* Rotating messages box. Message 1 is the main text, so rows start at 2. */
+.hld-messages {
+	counter-reset: hld-message 1;
+}
+
+.hld-message {
+	counter-increment: hld-message;
+	margin: 0 0 1em;
+	padding: 0.75em;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.hld-message__label {
+	display: block;
+	margin-bottom: 0.35em;
+	font-weight: 600;
+}
+
+.hld-message__num::before {
+	content: counter(hld-message);
+}
+
+.hld-message__field {
+	display: block;
+	margin-top: 0.5em;
+}
+
+.hld-message__field span {
+	display: inline-block;
+	min-width: 8em;
+}
+
+.hld-message__remove {
+	margin-top: 0.5em;
+}

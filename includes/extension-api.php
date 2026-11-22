@@ -41,6 +41,12 @@ function hrld_get_extension_points() {
 			'hrld_content_templates'   => 'filter',
 			// (array $data, WP_Post $bar) => array   per-bar frontend data, passed to window.hldBarGates gates as `info`.
 			'hrld_frontend_bar_data'   => 'filter',
+			// (array $allowed) => array   extra tags/attributes kept in the rendered bar body.
+			'hrld_render_bar_body_allowed_html' => 'filter',
+			// (array $fields) => array   extra per-message inputs: array('key','label','type' => 'text'|'url').
+			'hrld_message_fields'      => 'filter',
+			// (array $attributes, array $message, int $index, WP_Post $bar) => array   data-* attributes of one rendered message.
+			'hrld_message_attributes'  => 'filter',
 			// Fires with the saved post ID and sanitized meta array.
 			'hrld_after_bar_save'      => 'action',
 			// Fires with the WP_Post about to render.

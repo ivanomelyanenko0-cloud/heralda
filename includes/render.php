@@ -59,10 +59,28 @@ function hrld_bar_body_allowed_html() {
 	foreach ( array( 'span', 'div', 'a' ) as $tag ) {
 		$allowed[ $tag ]['role']                         = true;
 		$allowed[ $tag ]['aria-live']                    = true;
+		$allowed[ $tag ]['aria-hidden']                  = true;
 		$allowed[ $tag ]['data-hld-countdown']          = true;
 		$allowed[ $tag ]['data-hld-pro-cart-remaining']  = true;
 		$allowed[ $tag ]['data-hld-pro-threshold']       = true;
 	}
+
+	// Rotating messages (see messages.php).
+	$allowed['div']['data-hld-rotator']  = true;
+	$allowed['div']['data-hld-effect']   = true;
+	$allowed['div']['data-hld-interval'] = true;
+	$allowed['button']                   = array_merge(
+		isset( $allowed['button'] ) ? $allowed['button'] : array(),
+		array(
+			'type'                 => true,
+			'class'                => true,
+			'hidden'               => true,
+			'aria-pressed'         => true,
+			'aria-label'           => true,
+			'data-hld-label-pause' => true,
+			'data-hld-label-play'  => true,
+		)
+	);
 
 	return apply_filters( 'hrld_render_bar_body_allowed_html', $allowed );
 }
@@ -148,6 +166,7 @@ function hrld_render_single_bar( $bar, $inline = false ) {
 	$body = do_shortcode( $body );
 
 	$body = '<div class="hld-bar__text">' . $body . '</div>';
+	$body = hrld_wrap_rotating_messages( $body, $bar );
 
 	if ( 'promo' === $type ) {
 		// A sibling of .hld-bar__text, not nested inside it - .hld-bar__text

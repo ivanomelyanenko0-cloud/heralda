@@ -453,7 +453,7 @@ function hrld_render_meta_box( $post ) {
 					<?php esc_html_e( 'End', 'heralda' ); ?>
 					<input type="datetime-local" name="_hrld_schedule_end" value="<?php echo esc_attr( $schedule_end ); ?>" />
 				</label>
-				<p class="description"><?php esc_html_e( 'Leave blank for no start/end limit. Promo countdown timers count down to the End date.', 'heralda' ); ?></p>
+				<p class="description"><?php esc_html_e( 'Leave blank for no start/end limit. Promo countdown timers count down to the End date, unless Countdown and timing below is set to a daily cut-off.', 'heralda' ); ?></p>
 			</td>
 		</tr>
 		<tr>

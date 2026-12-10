@@ -504,3 +504,58 @@
 		} );
 	} );
 } )();
+
+/**
+ * Countdown and timing box: shows the countdown rows for the Promo type
+ * only, the daily cut-off row for that mode only, and the end-text field
+ * only when the message is to be replaced.
+ */
+( function () {
+	'use strict';
+
+	function ready( fn ) {
+		if ( document.readyState === 'loading' ) {
+			document.addEventListener( 'DOMContentLoaded', fn );
+		} else {
+			fn();
+		}
+	}
+
+	ready( function () {
+		var rows = document.querySelector( '.hld-countdown-rows' );
+		if ( ! rows ) {
+			return;
+		}
+		var type = document.getElementById( 'hrld_type' );
+		var daily = rows.querySelector( '.hld-daily-row' );
+		var onEnd = document.getElementById( 'hrld_countdown_on_end' );
+		var endText = document.getElementById( 'hrld_countdown_end_text' );
+		var nextOption = onEnd ? onEnd.querySelector( 'option[value="next"]' ) : null;
+
+		function mode() {
+			var checked = rows.querySelector( 'input[name="_hrld_countdown_mode"]:checked' );
+			return checked ? checked.value : 'end_date';
+		}
+
+		function sync() {
+			var isDaily = 'daily' === mode();
+			rows.style.display = type && 'promo' !== type.value ? 'none' : '';
+			daily.style.display = isDaily ? '' : 'none';
+			if ( nextOption ) {
+				nextOption.disabled = ! isDaily;
+				if ( ! isDaily && 'next' === onEnd.value ) {
+					onEnd.value = 'expired';
+				}
+			}
+			if ( endText ) {
+				endText.closest( 'p' ).style.display = onEnd && 'text' === onEnd.value ? '' : 'none';
+			}
+		}
+
+		rows.addEventListener( 'change', sync );
+		if ( type ) {
+			type.addEventListener( 'change', sync );
+		}
+		sync();
+	} );
+} )();

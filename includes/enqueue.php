@@ -19,23 +19,17 @@ function hrld_maybe_enqueue_frontend_assets() {
 		return;
 	}
 
-	wp_enqueue_style( 'hld-frontend', HRLD_PLUGIN_URL . 'assets/css/frontend.css', array(), HRLD_VERSION );
-	wp_enqueue_script( 'hld-frontend', HRLD_PLUGIN_URL . 'assets/js/frontend.js', array(), HRLD_VERSION, true );
-
 	$has_promo = false;
 	$data      = array();
+	$now       = time();
 
 	foreach ( $bars as $bar ) {
-		$type          = get_post_meta( $bar->ID, '_hrld_type', true );
-		$countdown_end = null;
+		$type      = get_post_meta( $bar->ID, '_hrld_type', true );
+		$countdown = hrld_get_countdown_frontend_config( $bar, $now );
+		$timing    = hrld_get_timing_settings( $bar->ID );
 
-		if ( 'promo' === $type ) {
+		if ( $countdown ) {
 			$has_promo = true;
-			$end       = get_post_meta( $bar->ID, '_hrld_schedule_end', true );
-			$end_ts    = $end ? hrld_site_time_to_timestamp( $end ) : false;
-			if ( false !== $end_ts ) {
-				$countdown_end = $end_ts * 1000; // JS Date expects milliseconds.
-			}
 		}
 
 		$bar_data = array(
@@ -45,7 +39,10 @@ function hrld_maybe_enqueue_frontend_assets() {
 			'sticky'       => (bool) get_post_meta( $bar->ID, '_hrld_sticky', true ),
 			'dismissible'  => (bool) get_post_meta( $bar->ID, '_hrld_dismissible', true ),
 			'dismissDays'  => (int) get_post_meta( $bar->ID, '_hrld_dismiss_days', true ),
-			'countdownEnd' => $countdown_end,
+			// Kept for code written against 1.2 and earlier; countdown.js reads `countdown`.
+			'countdownEnd' => $countdown ? $countdown['end'] : null,
+			'countdown'    => $countdown,
+			'autoHide'     => $timing['auto_hide'],
 		);
 
 		/**
@@ -56,6 +53,19 @@ function hrld_maybe_enqueue_frontend_assets() {
 		$data[] = apply_filters( 'hrld_frontend_bar_data', $bar_data, $bar );
 	}
 
+	wp_enqueue_style( 'hld-frontend', HRLD_PLUGIN_URL . 'assets/css/frontend.css', array(), HRLD_VERSION );
+
+	// countdown.js loads before frontend.js: it registers a visibility gate
+	// (a bar set to hide when its countdown ends stays hidden on a cached
+	// page served after the deadline), and gates only stop a bar from
+	// flashing up when they exist before frontend.js runs.
+	$frontend_deps = array();
+	if ( $has_promo ) {
+		wp_register_script( 'hld-countdown', HRLD_PLUGIN_URL . 'assets/js/countdown.js', array(), HRLD_VERSION, true );
+		$frontend_deps[] = 'hld-countdown';
+	}
+	wp_enqueue_script( 'hld-frontend', HRLD_PLUGIN_URL . 'assets/js/frontend.js', $frontend_deps, HRLD_VERSION, true );
+
 	wp_localize_script(
 		'hld-frontend',
 		'heraldaData',
@@ -63,13 +73,12 @@ function hrld_maybe_enqueue_frontend_assets() {
 			'bars'    => $data,
 			'strings' => array(
 				'expired' => __( 'Offer expired', 'heralda' ),
+				'urgent'  => __( 'Time is almost up.', 'heralda' ),
+				/* translators: abbreviation for "days" in the countdown, e.g. "2d 04:10:00" */
+				'days'    => _x( 'd', 'countdown days', 'heralda' ),
 			),
 		)
 	);
-
-	if ( $has_promo ) {
-		wp_enqueue_script( 'hld-countdown', HRLD_PLUGIN_URL . 'assets/js/countdown.js', array( 'hld-frontend' ), HRLD_VERSION, true );
-	}
 }
 add_action( 'wp_enqueue_scripts', 'hrld_maybe_enqueue_frontend_assets' );
 

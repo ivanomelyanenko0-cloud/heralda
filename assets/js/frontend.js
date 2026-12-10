@@ -332,6 +332,79 @@
 	}
 
 	/**
+	 * "Hide automatically after N seconds" (includes/countdown.php). Counts
+	 * only while nothing holds the bar: the clock stops while the pointer or
+	 * keyboard focus is on it, and while the tab is in the background.
+	 */
+	function setupAutoHide( el, id, ms ) {
+		var left = ms;
+		var startedAt = 0;
+		var timer = null;
+		var holds = { hover: false, focus: false };
+
+		function held() {
+			return holds.hover || holds.focus || document.hidden;
+		}
+
+		function stop() {
+			if ( timer ) {
+				window.clearTimeout( timer );
+				timer = null;
+				left -= Date.now() - startedAt;
+			}
+		}
+
+		function hide() {
+			timer = null;
+			if ( 'none' === el.style.display ) {
+				return;
+			}
+			el.classList.add( 'hld-bar--hiding' );
+			window.setTimeout( function () {
+				el.style.display = 'none';
+				stackBars();
+				el.dispatchEvent( new window.CustomEvent( 'hld:barhidden', { bubbles: true, detail: { id: id, reason: 'autohide' } } ) );
+			}, 200 );
+		}
+
+		function start() {
+			if ( timer || held() ) {
+				return;
+			}
+			startedAt = Date.now();
+			timer = window.setTimeout( hide, Math.max( 0, left ) );
+		}
+
+		el.addEventListener( 'mouseenter', function () {
+			holds.hover = true;
+			stop();
+		} );
+		el.addEventListener( 'mouseleave', function () {
+			holds.hover = false;
+			start();
+		} );
+		el.addEventListener( 'focusin', function () {
+			holds.focus = true;
+			stop();
+		} );
+		el.addEventListener( 'focusout', function ( event ) {
+			if ( ! el.contains( event.relatedTarget ) ) {
+				holds.focus = false;
+				start();
+			}
+		} );
+		document.addEventListener( 'visibilitychange', function () {
+			if ( document.hidden ) {
+				stop();
+			} else {
+				start();
+			}
+		} );
+
+		start();
+	}
+
+	/**
 	 * Runs immediately, not on DOMContentLoaded: this file is printed in the
 	 * footer after every bar's markup (render.php hooks wp_footer at the
 	 * default priority, footer scripts print later), so hiding suppressed
@@ -345,36 +418,77 @@
 		} );
 	}
 
+	/**
+	 * Wires up one bar the visitor gets to see: the hld:barshown event,
+	 * rotation, auto-hide and the dismiss button. Runs once per bar.
+	 */
+	function setupBar( el ) {
+		if ( el.hldReady ) {
+			return;
+		}
+		el.hldReady = true;
+
+		var id = barId( el );
+		var info = dataById[ id ] || {};
+
+		// Fired once per bar a visitor actually gets to see - after
+		// dismiss and gates have had their say - so anything counting
+		// impressions (Pro's frequency cap) counts real ones only.
+		el.dispatchEvent( new window.CustomEvent( 'hld:barshown', { bubbles: true, detail: { id: id, info: info } } ) );
+
+		setupRotator( el );
+
+		if ( info.autoHide > 0 ) {
+			setupAutoHide( el, id, info.autoHide * 1000 );
+		}
+
+		var dismissBtn = el.querySelector( '.hld-bar__dismiss' );
+		if ( dismissBtn ) {
+			dismissBtn.addEventListener( 'click', function () {
+				dismiss( id, info.dismissDays || 0 );
+				el.classList.add( 'hld-bar--hiding' );
+				window.setTimeout( function () {
+					el.style.display = 'none';
+					stackBars();
+				}, 200 );
+			} );
+		}
+	}
+
+	/**
+	 * Shows a bar that was rendered hidden (inline display:none), for
+	 * example the next bar of a campaign once the current one's countdown
+	 * ends. Dismissal and gates still apply. Returns whether it is shown.
+	 *
+	 * @param {number} id Bar ID.
+	 * @return {boolean}
+	 */
+	function revealBar( id ) {
+		var el = document.querySelector( '.hld-bar[data-hld-bar-id="' + parseInt( id, 10 ) + '"]' );
+		if ( ! el || isSuppressed( el ) ) {
+			return false;
+		}
+		el.classList.remove( 'hld-bar--hiding' );
+		el.style.display = '';
+		if ( domReady ) {
+			setupBar( el );
+			stackBars();
+		}
+		return true;
+	}
+
+	var domReady = false;
+
 	function init() {
+		domReady = true;
 		var bars = document.querySelectorAll( '.hld-bar[data-hld-bar-id]' );
 
 		bars.forEach( function ( el ) {
-			var id = barId( el );
-			var info = dataById[ id ] || {};
-
 			if ( 'none' === el.style.display || isSuppressed( el ) ) {
 				el.style.display = 'none';
 				return;
 			}
-
-			// Fired once per bar a visitor actually gets to see - after
-			// dismiss and gates have had their say - so anything counting
-			// impressions (Pro's frequency cap) counts real ones only.
-			el.dispatchEvent( new window.CustomEvent( 'hld:barshown', { bubbles: true, detail: { id: id, info: info } } ) );
-
-			setupRotator( el );
-
-			var dismissBtn = el.querySelector( '.hld-bar__dismiss' );
-			if ( dismissBtn ) {
-				dismissBtn.addEventListener( 'click', function () {
-					dismiss( id, info.dismissDays || 0 );
-					el.classList.add( 'hld-bar--hiding' );
-					window.setTimeout( function () {
-						el.style.display = 'none';
-						stackBars();
-					}, 200 );
-				} );
-			}
+			setupBar( el );
 		} );
 
 		stackBars();
@@ -406,6 +520,7 @@
 	// itself or every following bar keeps the stale, too-small offset.
 	window.hldStackBars = stackBars;
 	window.hldBarGates = gates;
+	window.hldRevealBar = revealBar;
 
 	hideSuppressedBars();
 

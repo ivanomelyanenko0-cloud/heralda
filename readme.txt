@@ -2,8 +2,8 @@
 Contributors: lukystile
 Tags: announcement bar, notification bar, top bar, promo bar, countdown
 Requires at least: 5.9
-Tested up to: 7.1
-Stable tag: 1.2.0
+Tested up to: 7.2
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -22,6 +22,8 @@ A message that matters gets lost in a sidebar widget or ignored as just another 
 
 * **Announcements** — site-wide notices, maintenance windows, or news.
 * **Promotions** — a sale or discount code in a promo bar, with a built-in countdown timer for time-limited offers.
+* **Daily order cut-off** — "Order within 2h 14m and we ship today": the countdown resets every day at the time you set, in your site's timezone, and can skip weekends.
+* **A timer that does something** — when the countdown ends, hide the bar or replace its message ("Orders placed now ship on Monday"). The timer can be highlighted for the final minutes.
 * **Rotating messages** — as many messages as you like in one bar (free shipping, the sale, a new arrival), with a fade, slide or typewriter transition. Visitors can pause it, and it stops while they hover or tab into the bar.
 * **One bar at a time** — if several bars are eligible to show, Heralda shows the most recently published one, so your site never looks cluttered with competing banners.
 
@@ -39,6 +41,8 @@ A message that matters gets lost in a sidebar widget or ignored as just another 
 * **Dismissible.** Visitors close it once, and it stays hidden for as many days as you choose, or until they close their browser.
 * **Scheduling.** Set a start and end date so a bar appears and disappears automatically — no need to remember to take it down.
 * **Page targeting.** Show a bar site-wide or only on the pages you pick.
+* **Auto-hide.** Let a bar leave on its own after a few seconds; the clock stops while the visitor points at it or tabs into it.
+* **Works with page caching.** Countdowns, cut-offs and end actions run in the visitor's browser, so a cached page never shows a stale timer.
 * **Fast.** CSS/JS load only on pages where a bar will actually show, and the frontend script has no jQuery dependency.
 * **No external services and no tracking.** Nothing leaves your site.
 
@@ -71,7 +75,11 @@ Install and activate Heralda, go to **Heralda Bars → Add New**, write your mes
 
 = Can I add a countdown timer to the bar? =
 
-Yes. Choose the Promo bar type and set an end date: the bar shows a live countdown, which is useful for sales, launches and early-bird deadlines.
+Yes. Choose the Promo bar type and set an end date: the bar shows a live countdown, which is useful for sales, launches and early-bird deadlines. Under **Countdown and timing** you choose what happens at zero: show "Offer expired", replace the message with your own text, or hide the bar.
+
+= Can I show a daily shipping cut-off, like "order within 2 hours to ship today"? =
+
+Yes. Choose the Promo bar type, then under **Countdown and timing** pick "A cut-off time every day", set the time and tick the days you ship. The countdown uses your site's timezone, so every visitor sees the same deadline. After the cut-off, and on days you don't ship, the bar can hide, show your own text, or count down to the next cut-off.
 
 = Can I show the bar only on certain pages? =
 
@@ -99,7 +107,8 @@ Accessibility is built into the free plugin, not sold as an extra:
 
 * Screen readers announce the bar as a labelled "Announcement" region, so it can be found from the landmarks list wherever it sits on screen.
 * The close button works with the keyboard (Tab, then Enter or Space), has a visible focus outline in the bar's own text color, and is at least 24 by 24 pixels.
-* The countdown timer is not read out every second.
+* The countdown timer is not read out every second. When a bar enters its "urgent" final minutes, screen readers hear that once.
+* A bar set to hide automatically waits while the pointer or keyboard focus is on it.
 * Rotating messages have a visible pause button, stop while the pointer or keyboard focus is on the bar, and are not read out on every change. Visitors who prefer reduced motion see the first message only.
 * Visitors who turn on reduced motion in their system settings get no slide, fade, or icon animations.
 * All 16 color presets meet WCAG AA contrast (4.5:1) for normal text.
@@ -116,6 +125,13 @@ The checker covers your own colors too. Colors inside the text you write (for ex
 5. Promo design preset - a Pill bar with a live countdown.
 
 == Changelog ==
+
+= 1.3.0 =
+* New: daily cut-off countdown. The Promo countdown can count to a time every day ("order within 2h 14m to ship today") in the site's timezone, on the weekdays you pick.
+* New: when the countdown ends, the bar can show "Offer expired" (as before), replace its message with your own text, hide itself, or, with a daily cut-off, count to the next one.
+* New: urgent state. For the final minutes you choose, the timer is highlighted in the bar's own colours and screen readers hear once that time is almost up.
+* New: hide a bar automatically after a number of seconds. The clock stops while the pointer or keyboard focus is on the bar.
+* For developers: `hld:countdownend`, `hld:countdownurgent` and `hld:barhidden` events on the bar element, `window.hldRevealBar( id )` to show a bar rendered hidden, and each bar's frontend data now carries `countdown` and `autoHide`. The countdown script now loads before frontend.js.
 
 = 1.2.0 =
 * New: rotating messages. Add as many extra messages to a bar as you like; it cycles through them with a fade, slide or typewriter transition, every 2 to 60 seconds.

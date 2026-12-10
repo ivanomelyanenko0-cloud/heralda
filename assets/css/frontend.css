@@ -560,3 +560,52 @@ body {
 		transform: none;
 	}
 }
+
+/*
+ * Countdown urgent state (includes/countdown.php): the timer swaps to the
+ * bar's own two colours inverted, so it stands out without any new colour
+ * that might fail contrast. The pulse plays three times and stops.
+ */
+.hld-bar--urgent .hld-bar__countdown {
+	padding: 0.1em 0.45em;
+	border-radius: 3px;
+	background: var(--hld-text, #fff);
+	color: var(--hld-bg, #1e1e1e);
+	animation: hld-urgent-pulse 1s ease-in-out 3;
+}
+
+@keyframes hld-urgent-pulse {
+	0%,
+	100% {
+		transform: scale(1);
+	}
+
+	50% {
+		transform: scale(1.08);
+	}
+}
+
+.hld-bar__urgent-note {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+.hld-bar__countdown[hidden],
+.hld-bar__text[hidden],
+.hld-rotator[hidden],
+.hld-rotator__toggle[hidden] {
+	display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hld-bar--urgent .hld-bar__countdown {
+		animation: none;
+	}
+}

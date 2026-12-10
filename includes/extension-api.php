@@ -9,7 +9,10 @@
  *
  * Frontend counterparts (JS, documented in assets/js/frontend.js):
  * window.hldBarGates (client-side show/hide rules), the `hld:barshown` event
- * (fires once per bar actually shown), and window.hldStackBars().
+ * (fires once per bar actually shown), window.hldStackBars(), and
+ * window.hldRevealBar( id ) (shows a bar rendered hidden). The countdown
+ * adds `hld:countdownend`, `hld:countdownurgent` and `hld:barhidden`
+ * (see includes/countdown.php).
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

@@ -133,6 +133,8 @@ The checker covers your own colors too. Colors inside the text you write (for ex
 3. Corporate design preset - a floating notice with the Info icon.
 4. Playful design preset - a friendly, fully-rounded Pill bar.
 5. Promo design preset - a Pill bar with a live countdown.
+6. A countdown to a daily cut-off time: "Order now and we ship it today".
+7. Editing a bar: live preview, text contrast check, design and color presets.
 
 == Changelog ==
 

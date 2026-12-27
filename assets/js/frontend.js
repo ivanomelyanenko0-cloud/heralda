@@ -151,6 +151,68 @@
 	var reduceMotion = !! ( window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches );
 
 	/**
+	 * Dynamic tags (includes/dynamic-tags.php). PHP rendered each tag's value
+	 * when the page was built; on a cached page that can be days ago, so the
+	 * current value is picked here from the days PHP wrote out in advance.
+	 *
+	 * @return {?string} null when unknown: the rendered value then stays.
+	 */
+	function tagValue( tag, id ) {
+		var tags = ( window.heraldaData && window.heraldaData.tags ) || {};
+		var now = Date.now();
+
+		if ( 'site_name' === tag ) {
+			return 'string' === typeof tags.siteName ? tags.siteName : null;
+		}
+
+		if ( 'days_left' === tag ) {
+			var left = ( dataById[ id ] || {} ).daysLeft;
+			if ( ! left ) {
+				return null;
+			}
+			var label = left.labels[ 'd' + Math.max( 0, Math.ceil( ( left.end - now ) / 86400000 ) ) ];
+			return undefined === label ? null : label;
+		}
+
+		var column = { date: 1, weekday: 2, year: 3 }[ tag ];
+		var days = tags.days || [];
+		if ( ! column || ! days.length || now >= days[ days.length - 1 ][ 0 ] + 86400000 ) {
+			return null;
+		}
+		var today = days[ 0 ];
+		for ( var i = 1; i < days.length && days[ i ][ 0 ] <= now; i++ ) {
+			today = days[ i ];
+		}
+		return today[ column ];
+	}
+
+	function refreshTags( root, id ) {
+		root.querySelectorAll( '[data-hld-tag]' ).forEach( function ( el ) {
+			var value = tagValue( el.getAttribute( 'data-hld-tag' ), id );
+			// Written only when it differs: the bar is a live region.
+			if ( null !== value && el.textContent !== value ) {
+				el.textContent = value;
+			}
+		} );
+	}
+
+	/**
+	 * Replaces tags in a plain text that a script is about to show.
+	 */
+	function expandTags( text, id ) {
+		return String( text ).replace( /\{(weekday|date|year|days_left|site_name)\}/g, function ( match, tag ) {
+			var value = tagValue( tag, id );
+			return null === value ? '' : value;
+		} );
+	}
+
+	function refreshAllTags() {
+		document.querySelectorAll( '.hld-bar[data-hld-bar-id]' ).forEach( function ( el ) {
+			refreshTags( el, barId( el ) );
+		} );
+	}
+
+	/**
 	 * Types a message out character by character across all its text nodes,
 	 * so inline markup (bold, links) survives. Returns a handle whose
 	 * finish() shows the whole message at once.
@@ -521,8 +583,17 @@
 	window.hldStackBars = stackBars;
 	window.hldBarGates = gates;
 	window.hldRevealBar = revealBar;
+	window.hldExpandTags = expandTags;
 
 	hideSuppressedBars();
+	refreshAllTags();
+
+	// A tab left open overnight catches up when the visitor returns to it.
+	document.addEventListener( 'visibilitychange', function () {
+		if ( ! document.hidden ) {
+			refreshAllTags();
+		}
+	} );
 
 	if ( document.readyState === 'loading' ) {
 		document.addEventListener( 'DOMContentLoaded', init );

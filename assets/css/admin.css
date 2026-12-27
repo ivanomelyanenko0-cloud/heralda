@@ -172,3 +172,19 @@
 .hld-message__remove {
 	margin-top: 0.5em;
 }
+
+.hld-dynamic-tags {
+	margin: 0 0 1em;
+}
+
+.hld-dynamic-tag-btn code {
+	padding: 0;
+	background: none;
+}
+
+.hld-dynamic-tags__warning {
+	margin: 0.5em 0 0;
+	padding: 0.5em 0.75em;
+	border-left: 4px solid #dba617;
+	background: #fcf9e8;
+}

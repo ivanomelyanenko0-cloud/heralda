@@ -264,6 +264,25 @@
 			return $( '#content' ).val();
 		}
 
+		// Dynamic tags: the preview shows their current values, in text only,
+		// the same way the real bar does.
+		var tagValues = ( window.heraldaDynamicTags && window.heraldaDynamicTags.values ) || {};
+
+		function hldPreviewTags( root ) {
+			if ( ! root ) {
+				return;
+			}
+			var walker = document.createTreeWalker( root, window.NodeFilter.SHOW_TEXT, null );
+			var node;
+			while ( ( node = walker.nextNode() ) ) {
+				if ( -1 !== node.nodeValue.indexOf( '{' ) ) {
+					node.nodeValue = node.nodeValue.replace( /\{([a-z_]+)\}/g, function ( match, tag ) {
+						return Object.prototype.hasOwnProperty.call( tagValues, tag ) ? tagValues[ tag ] : match;
+					} );
+				}
+			}
+		}
+
 		function hldRebuildPreview() {
 			var colors = hldPreviewColors();
 			var iconSvg = hldPreviewIconSvg();
@@ -365,6 +384,7 @@
 				$bar.css( 'background', state.bgLayer );
 			}
 			$( '#hrld_preview_inner' ).html( state.innerHtml );
+			hldPreviewTags( $( '#hrld_preview_inner' )[ 0 ] );
 			hldUpdateContrastNotice( state );
 		}
 
@@ -559,3 +579,79 @@
 		sync();
 	} );
 } )();
+
+/**
+ * Dynamic tags (includes/dynamic-tags.php): the buttons above the editor
+ * insert a tag into the bar text field used last (the main text until
+ * another one gets focus), and a note appears while {days_left} is used
+ * without an End date.
+ */
+( function ( $ ) {
+	'use strict';
+
+	$( function () {
+		var FIELDS = '.hld-message textarea, input[name="_hrld_cta_text"], #hrld_countdown_end_text, input[name="_hrld_pro_cta2_text"], textarea[name="_hrld_pro_ab_variant_b_content"], .hld-message input[name$="[cta_text]"]';
+		var $warning = $( '#hrld_days_left_warning' );
+		var $end = $( 'input[name="_hrld_schedule_end"]' );
+		var target = null;
+
+		if ( ! $warning.length ) {
+			return;
+		}
+
+		function visualEditor() {
+			var editor = typeof tinymce !== 'undefined' ? tinymce.get( 'content' ) : null;
+			return editor && ! editor.isHidden() ? editor : null;
+		}
+
+		function insertIntoField( field, text ) {
+			var start = 'number' === typeof field.selectionStart ? field.selectionStart : field.value.length;
+			var end = 'number' === typeof field.selectionEnd ? field.selectionEnd : start;
+			field.value = field.value.slice( 0, start ) + text + field.value.slice( end );
+			field.focus();
+			field.setSelectionRange( start + text.length, start + text.length );
+			$( field ).trigger( 'input' );
+		}
+
+		function syncWarning() {
+			var editor = visualEditor();
+			var text = editor ? editor.getContent() : String( $( '#content' ).val() || '' );
+			$( FIELDS ).each( function () {
+				text += ' ' + this.value;
+			} );
+			$warning.prop( 'hidden', -1 === text.indexOf( '{days_left}' ) || !! $end.val() );
+		}
+
+		$( document ).on( 'focusin', FIELDS, function () {
+			target = this;
+		} );
+		$( '#content' ).on( 'focus', function () {
+			target = null;
+		} );
+		$( document ).on( 'tinymce-editor-setup', function ( event, editor ) {
+			if ( 'content' === editor.id ) {
+				editor.on( 'focus', function () {
+					target = null;
+				} );
+				editor.on( 'input change keyup SetContent', syncWarning );
+			}
+		} );
+
+		$( '.hld-dynamic-tag-btn' ).on( 'click', function () {
+			var tag = $( this ).attr( 'data-hld-insert-tag' );
+			var editor = visualEditor();
+			if ( target && document.body.contains( target ) ) {
+				insertIntoField( target, tag );
+			} else if ( editor ) {
+				editor.focus();
+				editor.insertContent( tag );
+			} else {
+				insertIntoField( document.getElementById( 'content' ), tag );
+			}
+			syncWarning();
+		} );
+
+		$( document ).on( 'input change', FIELDS + ', #content, input[name="_hrld_schedule_end"]', syncWarning );
+		syncWarning();
+	} );
+} )( jQuery );

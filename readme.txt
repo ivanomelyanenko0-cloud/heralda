@@ -3,12 +3,12 @@ Contributors: lukystile
 Tags: announcement bar, notification bar, top bar, promo bar, countdown
 Requires at least: 5.9
 Tested up to: 7.2
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Sticky announcement bar and notification bar for WordPress: top or bottom bar with countdown timer, scheduling, page targeting and a close button.
+Sticky announcement bar for WordPress: top or bottom bar with countdown timer, daily shipping cut-off, scheduling, page targeting and close button.
 
 == Description ==
 
@@ -25,6 +25,7 @@ A message that matters gets lost in a sidebar widget or ignored as just another 
 * **Daily order cut-off** — "Order within 2h 14m and we ship today": the countdown resets every day at the time you set, in your site's timezone, and can skip weekends.
 * **A timer that does something** — when the countdown ends, hide the bar or replace its message ("Orders placed now ship on Monday"). The timer can be highlighted for the final minutes.
 * **Rotating messages** — as many messages as you like in one bar (free shipping, the sale, a new arrival), with a fade, slide or typewriter transition. Visitors can pause it, and it stops while they hover or tab into the bar.
+* **Texts that stay current** — dynamic tags such as `{weekday}`, `{date}`, `{year}`, `{days_left}` and `{site_name}` fill in the current value: "Happy Friday! The sale ends in 3 days."
 * **One bar at a time** — if several bars are eligible to show, Heralda shows the most recently published one, so your site never looks cluttered with competing banners.
 
 = Notification bar designs in one click =
@@ -42,7 +43,8 @@ A message that matters gets lost in a sidebar widget or ignored as just another 
 * **Scheduling.** Set a start and end date so a bar appears and disappears automatically — no need to remember to take it down.
 * **Page targeting.** Show a bar site-wide or only on the pages you pick.
 * **Auto-hide.** Let a bar leave on its own after a few seconds; the clock stops while the visitor points at it or tabs into it.
-* **Works with page caching.** Countdowns, cut-offs and end actions run in the visitor's browser, so a cached page never shows a stale timer.
+* **Works with page caching.** Countdowns, cut-offs, end actions and dynamic tags run in the visitor's browser, so a cached page never shows a stale timer.
+* **Import and export.** Save your bars as a JSON file, as a backup or to move them from staging to the live site or to another site.
 * **Fast.** CSS/JS load only on pages where a bar will actually show, and the frontend script has no jQuery dependency.
 * **No external services and no tracking.** Nothing leaves your site.
 
@@ -80,6 +82,14 @@ Yes. Choose the Promo bar type and set an end date: the bar shows a live countdo
 = Can I show a daily shipping cut-off, like "order within 2 hours to ship today"? =
 
 Yes. Choose the Promo bar type, then under **Countdown and timing** pick "A cut-off time every day", set the time and tick the days you ship. The countdown uses your site's timezone, so every visitor sees the same deadline. After the cut-off, and on days you don't ship, the bar can hide, show your own text, or count down to the next cut-off.
+
+= Can the bar show today's date or the days left until a sale ends? =
+
+Yes. Click a tag above the editor, or type it in the main text, a rotating message, the CTA button or the text shown after a countdown: `{weekday}`, `{date}`, `{year}`, `{days_left}`, `{site_name}`. Dates follow your site's language, date format and timezone. `{days_left}` counts to the End date of the bar's schedule and includes the word, for example "3 days" or "1 day". The value is refreshed in the visitor's browser, so it stays right on cached pages for up to 45 days after the page was cached.
+
+= How do I move bars to another site? =
+
+Go to **Heralda Bars → Import / Export**, download the file and import it on the other site. Texts, design, schedule and target pages are included. Target pages are matched by their address, and a bar whose pages don't exist on the new site stays a draft. Images are not copied: the bar keeps using their address. Imported bars are always added as new ones, so nothing you already have is overwritten.
 
 = Can I show the bar only on certain pages? =
 
@@ -125,6 +135,12 @@ The checker covers your own colors too. Colors inside the text you write (for ex
 5. Promo design preset - a Pill bar with a live countdown.
 
 == Changelog ==
+
+= 1.4.0 =
+* New: dynamic tags. `{weekday}`, `{date}`, `{year}`, `{days_left}` and `{site_name}` in the main text, rotating messages, the CTA button and the text after a countdown show the current value, also on cached pages. Insert them with one click above the editor.
+* New: import and export. Download all bars, or just the ones you select, as a JSON file and import them on another site. Links to the old site can be changed to the new one, target pages are matched by address, and imported bars are drafts unless you choose otherwise.
+* Fixed: a setting added by an extension with a list of posts to choose from (such as "Then show" in Heralda Pro) lost its value when the bar was saved.
+* For developers: `hrld_portable_meta` and `hrld_export_bar` filters, a `hrld_bars_imported` action, and `window.hldExpandTags( text, barId )`.
 
 = 1.3.0 =
 * New: daily cut-off countdown. The Promo countdown can count to a time every day ("order within 2h 14m to ship today") in the site's timezone, on the weekdays you pick.

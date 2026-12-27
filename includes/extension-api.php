@@ -10,7 +10,8 @@
  * Frontend counterparts (JS, documented in assets/js/frontend.js):
  * window.hldBarGates (client-side show/hide rules), the `hld:barshown` event
  * (fires once per bar actually shown), window.hldStackBars(), and
- * window.hldRevealBar( id ) (shows a bar rendered hidden). The countdown
+ * window.hldRevealBar( id ) (shows a bar rendered hidden) and
+ * window.hldExpandTags( text, id ) (fills in dynamic tags). The countdown
  * adds `hld:countdownend`, `hld:countdownurgent` and `hld:barhidden`
  * (see includes/countdown.php).
  */
@@ -50,6 +51,12 @@ function hrld_get_extension_points() {
 			'hrld_message_fields'      => 'filter',
 			// (array $attributes, array $message, int $index, WP_Post $bar) => array   data-* attributes of one rendered message.
 			'hrld_message_attributes'  => 'filter',
+			// (array $portable) => array   meta key => sanitizer callback of settings that travel with an export file.
+			'hrld_portable_meta'       => 'filter',
+			// (array $entry, WP_Post $bar) => array   one bar in an export file.
+			'hrld_export_bar'          => 'filter',
+			// Fires after an import with a list of array( 'id', 'source_id', 'entry' ).
+			'hrld_bars_imported'       => 'action',
 			// Fires with the saved post ID and sanitized meta array.
 			'hrld_after_bar_save'      => 'action',
 			// Fires with the WP_Post about to render.

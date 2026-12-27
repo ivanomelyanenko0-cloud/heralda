@@ -84,6 +84,12 @@ function hrld_enqueue_admin_assets() {
 
 	wp_localize_script(
 		'hld-admin',
+		'heraldaDynamicTags',
+		array( 'values' => hrld_get_dynamic_tag_preview_values( (int) get_the_ID() ) )
+	);
+
+	wp_localize_script(
+		'hld-admin',
 		'heraldaDesignPresets',
 		array( 'presets' => hrld_get_design_presets() )
 	);
@@ -497,6 +503,42 @@ function hrld_render_meta_box( $post ) {
 	<?php
 }
 
+/**
+ * Sanitizes one value of an extra field according to the field's type.
+ *
+ * @param array $field Field descriptor, see hrld_get_extra_meta_box_fields().
+ * @param mixed $raw   Unslashed value, null when nothing was submitted.
+ * @return mixed
+ */
+function hrld_sanitize_extra_field_value( $field, $raw ) {
+	$type = isset( $field['type'] ) ? $field['type'] : 'text';
+	if ( null !== $raw && ! is_scalar( $raw ) ) {
+		$raw = null;
+	}
+	$raw = null === $raw ? null : (string) $raw;
+
+	switch ( $type ) {
+		case 'checkbox':
+			return $raw ? '1' : '';
+		case 'number':
+			return null !== $raw ? absint( $raw ) : 0;
+		case 'color':
+			return null !== $raw ? sanitize_hex_color( $raw ) : '';
+		case 'url':
+			return null !== $raw ? esc_url_raw( $raw ) : '';
+		case 'textarea':
+			return null !== $raw ? sanitize_textarea_field( $raw ) : '';
+		case 'select':
+			// PHP turns numeric option keys (such as post IDs) into integers,
+			// so both sides are compared as strings.
+			$options = isset( $field['options'] ) && is_array( $field['options'] ) ? array_map( 'strval', array_keys( $field['options'] ) ) : array();
+			$value   = null !== $raw ? sanitize_text_field( $raw ) : '';
+			return empty( $options ) || in_array( $value, $options, true ) ? $value : '';
+		default:
+			return null !== $raw ? sanitize_text_field( $raw ) : '';
+	}
+}
+
 function hrld_save_meta_box( $post_id ) {
 	if ( ! isset( $_POST['hrld_bar_nonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['hrld_bar_nonce'] ) ), 'hrld_save_bar' ) ) {
 		return;
@@ -592,38 +634,10 @@ function hrld_save_meta_box( $post_id ) {
 		if ( empty( $field['meta_key'] ) ) {
 			continue;
 		}
-		$meta_key   = $field['meta_key'];
-		$field_type = isset( $field['type'] ) ? $field['type'] : 'text';
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every branch below applies a type-appropriate sanitizer to $raw before it is used or saved.
-		$raw = isset( $_POST[ $meta_key ] ) ? wp_unslash( $_POST[ $meta_key ] ) : null;
-
-		switch ( $field_type ) {
-			case 'checkbox':
-				$value = isset( $_POST[ $meta_key ] ) ? '1' : '';
-				break;
-			case 'number':
-				$value = null !== $raw ? absint( $raw ) : 0;
-				break;
-			case 'color':
-				$value = null !== $raw ? sanitize_hex_color( $raw ) : '';
-				break;
-			case 'url':
-				$value = null !== $raw ? esc_url_raw( $raw ) : '';
-				break;
-			case 'textarea':
-				$value = null !== $raw ? sanitize_textarea_field( $raw ) : '';
-				break;
-			case 'select':
-				$options = isset( $field['options'] ) && is_array( $field['options'] ) ? array_keys( $field['options'] ) : array();
-				$value   = null !== $raw ? sanitize_text_field( $raw ) : '';
-				if ( ! empty( $options ) && ! in_array( $value, $options, true ) ) {
-					$value = '';
-				}
-				break;
-			default:
-				$value = null !== $raw ? sanitize_text_field( $raw ) : '';
-				break;
-		}
+		$meta_key = $field['meta_key'];
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- hrld_sanitize_extra_field_value() applies the sanitizer for the field's type.
+		$raw   = isset( $_POST[ $meta_key ] ) ? wp_unslash( $_POST[ $meta_key ] ) : null;
+		$value = hrld_sanitize_extra_field_value( $field, $raw );
 
 		update_post_meta( $post_id, $meta_key, $value );
 		$meta[ $meta_key ] = $value;

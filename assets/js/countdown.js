@@ -143,7 +143,7 @@
 			if ( ! endTextEl ) {
 				endTextEl = document.createElement( 'div' );
 				endTextEl.className = 'hld-bar__text hld-bar__endtext';
-				endTextEl.textContent = cd.endText;
+				endTextEl.textContent = window.hldExpandTags ? window.hldExpandTags( cd.endText, bar.id ) : cd.endText;
 				el.parentNode.insertBefore( endTextEl, el );
 			}
 			hiddenParts = messageParts( barEl ).filter( function ( part ) {

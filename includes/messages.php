@@ -201,6 +201,24 @@ function hrld_render_messages_meta_box( $post ) {
 }
 
 /**
+ * @param array $message Unslashed message from a form or an import file.
+ * @return array|null Clean message, or null when it has no text.
+ */
+function hrld_sanitize_message( $message ) {
+	$text = isset( $message['text'] ) && is_scalar( $message['text'] ) ? trim( wp_kses( (string) $message['text'], hrld_message_allowed_html() ) ) : '';
+	if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
+		return null;
+	}
+
+	$item = array( 'text' => $text );
+	foreach ( hrld_get_message_fields() as $field ) {
+		$value                 = isset( $message[ $field['key'] ] ) && is_scalar( $message[ $field['key'] ] ) ? (string) $message[ $field['key'] ] : '';
+		$item[ $field['key'] ] = ( isset( $field['type'] ) && 'url' === $field['type'] ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
+	}
+	return $item;
+}
+
+/**
  * Saves the messages. Runs on the same form submit as the Bar Settings box,
  * so it checks that box's nonce.
  *
@@ -214,26 +232,18 @@ function hrld_save_messages( $post_id ) {
 		return;
 	}
 
-	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized per key below.
-	$raw    = isset( $_POST['_hrld_messages'] ) && is_array( $_POST['_hrld_messages'] ) ? wp_unslash( $_POST['_hrld_messages'] ) : array();
-	$fields = hrld_get_message_fields();
-	$clean  = array();
+	// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- every value is sanitized by hrld_sanitize_message().
+	$raw   = isset( $_POST['_hrld_messages'] ) && is_array( $_POST['_hrld_messages'] ) ? wp_unslash( $_POST['_hrld_messages'] ) : array();
+	$clean = array();
 
 	foreach ( $raw as $key => $message ) {
 		if ( '__i__' === (string) $key || ! is_array( $message ) ) {
 			continue;
 		}
-		$text = isset( $message['text'] ) ? trim( wp_kses( (string) $message['text'], hrld_message_allowed_html() ) ) : '';
-		if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
-			continue;
+		$item = hrld_sanitize_message( $message );
+		if ( $item ) {
+			$clean[] = $item;
 		}
-
-		$item = array( 'text' => $text );
-		foreach ( $fields as $field ) {
-			$value                 = isset( $message[ $field['key'] ] ) ? (string) $message[ $field['key'] ] : '';
-			$item[ $field['key'] ] = ( isset( $field['type'] ) && 'url' === $field['type'] ) ? esc_url_raw( $value ) : sanitize_text_field( $value );
-		}
-		$clean[] = $item;
 	}
 
 	if ( $clean ) {

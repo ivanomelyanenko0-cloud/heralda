@@ -65,6 +65,9 @@ function hrld_bar_body_allowed_html() {
 		$allowed[ $tag ]['data-hld-pro-threshold']       = true;
 	}
 
+	// Dynamic tags (see dynamic-tags.php).
+	$allowed['span']['data-hld-tag'] = true;
+
 	// Rotating messages (see messages.php).
 	$allowed['div']['data-hld-rotator']  = true;
 	$allowed['div']['data-hld-effect']   = true;
@@ -197,6 +200,7 @@ function hrld_render_single_bar( $bar, $inline = false ) {
 	}
 
 	$body = apply_filters( 'hrld_render_bar_body', $body, $bar, $type );
+	$body = hrld_apply_dynamic_tags( $body, $bar );
 	$body = wp_kses( $body, hrld_bar_body_allowed_html() );
 
 	/**

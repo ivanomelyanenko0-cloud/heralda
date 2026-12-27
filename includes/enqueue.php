@@ -20,6 +20,7 @@ function hrld_maybe_enqueue_frontend_assets() {
 	}
 
 	$has_promo = false;
+	$has_tags  = false;
 	$data      = array();
 	$now       = time();
 
@@ -45,6 +46,11 @@ function hrld_maybe_enqueue_frontend_assets() {
 			'autoHide'     => $timing['auto_hide'],
 		);
 
+		if ( hrld_bar_uses_dynamic_tags( $bar ) ) {
+			$has_tags             = true;
+			$bar_data['daysLeft'] = hrld_get_days_left_config( $bar->ID, $now );
+		}
+
 		/**
 		 * Per-bar data handed to the frontend as heraldaData.bars[] - the
 		 * `info` argument every window.hldBarGates gate receives. Extra keys
@@ -66,19 +72,23 @@ function hrld_maybe_enqueue_frontend_assets() {
 	}
 	wp_enqueue_script( 'hld-frontend', HRLD_PLUGIN_URL . 'assets/js/frontend.js', $frontend_deps, HRLD_VERSION, true );
 
-	wp_localize_script(
-		'hld-frontend',
-		'heraldaData',
-		array(
-			'bars'    => $data,
-			'strings' => array(
-				'expired' => __( 'Offer expired', 'heralda' ),
-				'urgent'  => __( 'Time is almost up.', 'heralda' ),
-				/* translators: abbreviation for "days" in the countdown, e.g. "2d 04:10:00" */
-				'days'    => _x( 'd', 'countdown days', 'heralda' ),
-			),
-		)
+	$frontend_data = array(
+		'bars'    => $data,
+		'strings' => array(
+			'expired' => __( 'Offer expired', 'heralda' ),
+			'urgent'  => __( 'Time is almost up.', 'heralda' ),
+			/* translators: abbreviation for "days" in the countdown, e.g. "2d 04:10:00" */
+			'days'    => _x( 'd', 'countdown days', 'heralda' ),
+		),
 	);
+	if ( $has_tags ) {
+		$frontend_data['tags'] = array(
+			'days'     => hrld_get_tag_days( $now ),
+			'siteName' => hrld_get_plain_site_name(),
+		);
+	}
+
+	wp_localize_script( 'hld-frontend', 'heraldaData', $frontend_data );
 }
 add_action( 'wp_enqueue_scripts', 'hrld_maybe_enqueue_frontend_assets' );
 
